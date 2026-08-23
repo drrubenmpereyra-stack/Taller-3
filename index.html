@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Evaluación Clínica: Convergencia Encuentro 3</title>
+    <title>Evaluación Clínica: Convergencia - Taller 3</title>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
     <style>
         body { background-color: #000000; color: #00ffff; font-family: 'Courier New', Courier, monospace; padding: 20px; display: flex; justify-content: center; }
         .container { border: 2px solid #00ffff; padding: 30px; max-width: 600px; width: 100%; border-radius: 10px; box-shadow: 0 0 15px #00ffff; }
@@ -20,91 +20,25 @@
 <body>
 
 <div class="container" id="app">
-    <h1>Caso: Julián (Encuentro 3)</h1>
+    <h1>Caso: Julián (Taller 3)</h1>
     <div id="quiz-container"></div>
     <div id="feedback"></div>
     <button id="next-btn" style="display:none; width: 100%; padding: 10px; background: #00ffff; border: none; margin-top: 15px; cursor: pointer; font-weight: bold;" onclick="nextQuestion()">Siguiente Actividad</button>
 </div>
 
 <script>
-    // Asegúrate de tener tu inicialización de DB aquí arriba
-const firebaseConfig = {
-    apiKey: "AIzaSyD47_2UtWLFI_VRVvvXVAqn4zZzZ4d1ggo",
-    authDomain: "av-clinica-convergencia.firebaseapp.com",
-    databaseURL: "https://av-clinica-convergencia-default-rtdb.firebaseio.com",
-    projectId: "av-clinica-convergencia",
-    storageBucket: "av-clinica-convergencia.firebasestorage.app",
-    messagingSenderId: "939404425675",
-    appId: "1:939404425675:web:8cfae157099efabd741e4e"
-};
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
-const db = firebase.firestore();
+    const firebaseConfig = {
+        apiKey: "AIzaSyD47_2UtWLFI_VRVvvXVAqn4zZzZ4d1ggo",
+        authDomain: "av-clinica-convergencia.firebaseapp.com",
+        databaseURL: "https://av-clinica-convergencia-default-rtdb.firebaseio.com",
+        projectId: "av-clinica-convergencia",
+        storageBucket: "av-clinica-convergencia.firebasestorage.app",
+        messagingSenderId: "939404425675",
+        appId: "1:939404425675:web:8cfae157099efabd741e4e"
+    };
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    const db = firebase.firestore();
 
-function check(idx) {
-    const fb = document.getElementById('feedback');
-    fb.style.display = 'block';
-    if(idx === questions[current].correct) {
-        score += 2;
-        fb.className = 'correct';
-        fb.innerHTML = "¡CORRECTO! " + questions[current].feedback;
-    } else {
-        fb.className = 'incorrect';
-        fb.innerHTML = "INCORRECTO. " + questions[current].feedback;
-    }
-    document.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
-    document.getElementById('next-btn').style.display = 'block';
-}
-
-function nextQuestion() {
-    current++;
-    document.getElementById('feedback').style.display = 'none';
-    document.getElementById('next-btn').style.display = 'none';
-    
-    if(current < questions.length) {
-        render();
-    } else {
-        document.getElementById('app').innerHTML = `
-            <div id="results-card" style="text-align:center; padding:20px;">
-                <h1>Resultado Final</h1>
-                <p style="font-size: 24px;">Puntaje: <span id="final-score">${score}/10</span></p>
-                <div id="identificacion-container" style="border: 2px solid #D4AF37; padding: 20px; text-align: center; margin: 20px auto; max-width: 400px; background-color: #f9f9f9;">
-                    <h3 style="margin-top: 0;">Identificación</h3>
-                    <input type="text" id="input-nombre" placeholder="Ingresa tu nombre y apellido" required style="padding: 10px; width: 80%; border: 1px solid #ccc; border-radius: 4px;">
-                </div>
-                <button onclick="mostrarResultadosFinales()" style="padding: 10px 20px; background: #D4AF37; border: none; cursor: pointer; font-weight: bold;">Finalizar y Guardar</button>
-                <div id="final-dictamen" style="margin-top: 20px;"></div>
-            </div>
-        `;
-    }
-}
-
-function mostrarResultadosFinales() {
-    const nombreIngresado = document.getElementById('input-nombre').value;
-    const dictamenBox = document.getElementById('final-dictamen');
-    
-    if (!nombreIngresado || nombreIngresado.trim() === "") {
-        alert("Por favor, ingresa tu nombre y apellido antes de finalizar.");
-        return;
-    }
-
-    let dictamen = `<p><strong>Dictamen:</strong> ${score >= 7 ? "Idoneidad Clínica Convalidada." : "Revisión Técnica Prescripta."}</p>`;
-    dictamenBox.innerHTML = dictamen;
-
-    db.collection("resultados_talleres").add({
-        alumno: nombreIngresado,
-        taller_numero: "Taller 2", // <--- Solo cambia el número aquí
-        nota: score + "/10",
-        fecha: new Date().toLocaleString(),
-        verificado: false
-    })
-    .then(() => {
-        dictamenBox.innerHTML += `<p style="color: #00FF88; margin-top: 15px;">✓ Resultados guardados en Talleres.</p>`;
-    })
-    .catch((error) => {
-        console.error("Error al guardar:", error);
-        dictamenBox.innerHTML += `<p style="color: #FF0000; margin-top: 15px;">X Error al guardar.</p>`;
-    });
-}
     const questions = [
         { q: "¿Cómo se explica neurobiológicamente la pérdida de placer en la pintura de Julián?", options: ["Por una elección consciente de cambio de vida", "Por la 'down-regulation' de receptores dopaminérgicos tras el consumo", "Por un exceso de creatividad que agota al cerebro", "Porque la pintura no es un estímulo para el sistema límbico"], correct: 1, feedback: "La disminución de receptores hace que estímulos naturales pierdan su valor de recompensa frente a la sobreestimulación de la droga." },
         { q: "¿Qué función cumple la apatía en la economía psíquica de Julián?", options: ["Es un síntoma de fracaso terapéutico", "Un mecanismo de defensa ante la invasión de objetos del 'Otro'", "Un estado natural de la edad adulta", "Una señal de que debe cambiar de medicación"], correct: 1, feedback: "Al no experimentar la privación, su apatía es una forma de decir 'no' a un mundo que lo colma de objetos." },
@@ -122,71 +56,72 @@ function mostrarResultadosFinales() {
             `<div class="option" onclick="check(${i})">${opt}</div>`).join('');
     }
 
-   function check(idx) {
-    const fb = document.getElementById('feedback');
-    fb.style.display = 'block';
-    if(idx === questions[current].correct) {
-        score += 2;
-        fb.className = 'correct';
-        fb.innerHTML = "¡CORRECTO! " + questions[current].feedback;
-    } else {
-        fb.className = 'incorrect';
-        fb.innerHTML = "INCORRECTO. " + questions[current].feedback;
+    function check(idx) {
+        const fb = document.getElementById('feedback');
+        fb.style.display = 'block';
+        if(idx === questions[current].correct) {
+            score += 2;
+            fb.className = 'correct';
+            fb.innerHTML = "¡CORRECTO! " + questions[current].feedback;
+        } else {
+            fb.className = 'incorrect';
+            fb.innerHTML = "INCORRECTO. " + questions[current].feedback;
+        }
+        document.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
+        document.getElementById('next-btn').style.display = 'block';
     }
-    document.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
-    document.getElementById('next-btn').style.display = 'block';
-}
 
-function nextQuestion() {
-    current++;
-    document.getElementById('feedback').style.display = 'none';
-    document.getElementById('next-btn').style.display = 'none';
-    
-    if(current < questions.length) {
-        render();
-    } else {
-        document.getElementById('app').innerHTML = `
-            <div id="results-card" style="text-align:center; padding:20px;">
-                <h1>Resultado Final</h1>
-                <p style="font-size: 24px;">Puntaje: <span id="final-score">${score}/10</span></p>
-                <div id="identificacion-container" style="border: 2px solid #D4AF37; padding: 20px; text-align: center; margin: 20px auto; max-width: 400px; background-color: #f9f9f9;">
-                    <h3 style="margin-top: 0;">Identificación</h3>
-                    <input type="text" id="input-nombre" placeholder="Ingresa tu nombre y apellido" required style="padding: 10px; width: 80%; border: 1px solid #ccc; border-radius: 4px;">
+    function nextQuestion() {
+        current++;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        if(current < questions.length) {
+            render();
+        } else {
+            document.getElementById('app').innerHTML = `
+                <div id="results-card" style="text-align:center; padding:20px;">
+                    <h1>Resultado Final</h1>
+                    <p style="font-size: 24px;">Puntaje: <span id="final-score">${score}/10</span></p>
+                    <div id="identificacion-card" style="border: 2px solid #D4AF37; padding: 20px; text-align: center; margin: 20px auto; max-width: 400px; background-color: #050508;">
+                        <h3 style="margin-top: 0; color: #D4AF37;">Identificación</h3>
+                        <input type="text" id="input-nombre" placeholder="APELLIDO Nombre (Ej: PEREZ Juan)" required style="padding: 10px; width: 90%; background: #000; color: #00ffff; border: 1px solid #00ffff; border-radius: 4px; text-align: center;">
+                    </div>
+                    <button onclick="mostrarResultadosFinales()" style="padding: 10px 20px; background: #00ffff; color: #000; border: none; cursor: pointer; font-weight: bold; font-family: 'Courier New', Courier, monospace;">Finalizar y Guardar</button>
+                    <div id="final-dictamen" style="margin-top: 20px;"></div>
                 </div>
-                <button onclick="mostrarResultadosFinales()" style="padding: 10px 20px; background: #D4AF37; border: none; cursor: pointer; font-weight: bold;">Finalizar y Guardar</button>
-                <div id="final-dictamen" style="margin-top: 20px;"></div>
-            </div>
-        `;
-    }
-}
-
-function mostrarResultadosFinales() {
-    const nombreIngresado = document.getElementById('input-nombre').value;
-    const dictamenBox = document.getElementById('final-dictamen');
-    
-    if (!nombreIngresado || nombreIngresado.trim() === "") {
-        alert("Por favor, ingresa tu nombre y apellido antes de finalizar.");
-        return;
+            `;
+        }
     }
 
-    let dictamen = `<p><strong>Dictamen:</strong> ${score >= 7 ? "Idoneidad Clínica Convalidada." : "Revisión Técnica Prescripta."}</p>`;
-    dictamenBox.innerHTML = dictamen;
+    function mostrarResultadosFinales() {
+        const nombreIngresado = document.getElementById('input-nombre').value.trim();
+        const formatoValido = /^[A-ZÁÉÍÓÚÑ]+ [A-Za-zÁÉÍÓÚÑ\s]+$/;
+        const dictamenBox = document.getElementById('final-dictamen');
+        
+        if (!formatoValido.test(nombreIngresado)) {
+            alert("Error: Debe ingresar APELLIDO Nombre (Ejemplo: PEREZ Juan).");
+            return;
+        }
 
-    db.collection("resultados_talleres").add({
-        alumno: nombreIngresado,
-        taller_numero: "Taller 3", // <--- Solo cambia el número aquí
-        nota: score + "/10",
-        fecha: new Date().toLocaleString(),
-        verificado: false
-    })
-    .then(() => {
-        dictamenBox.innerHTML += `<p style="color: #00FF88; margin-top: 15px;">✓ Resultados guardados en Talleres.</p>`;
-    })
-    .catch((error) => {
-        console.error("Error al guardar:", error);
-        dictamenBox.innerHTML += `<p style="color: #FF0000; margin-top: 15px;">X Error al guardar.</p>`;
-    });
-}
+        let dictamen = `<p><strong>Dictamen:</strong> ${score >= 7 ? "Idoneidad Clínica Convalidada." : "Revisión Técnica Prescripta."}</p>`;
+        dictamenBox.innerHTML = dictamen;
+
+        db.collection("resultados_talleres").add({
+            alumno: nombreIngresado,
+            taller_numero: "Taller 3",
+            nota: score + "/10",
+            fecha: new Date().toISOString(),
+            visibleParaAlumno: false
+        })
+        .then(() => {
+            dictamenBox.innerHTML += `<p style="color: #00FF88; margin-top: 15px;">✓ Resultados guardados exitosamente.</p>`;
+        })
+        .catch((error) => {
+            console.error("Error al guardar:", error);
+            dictamenBox.innerHTML += `<p style="color: #FF0000; margin-top: 15px;">X Error al guardar en Firebase.</p>`;
+        });
+    }
 
     render();
 </script>
